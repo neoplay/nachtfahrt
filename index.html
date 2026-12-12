@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nachtfahrt">
-<meta name="screen-orientation" content="portrait">
-<meta name="x5-orientation" content="portrait">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
 <style>
 /* Hochformat erzwingen: wenn ein Touch-Gerät quer gehalten wird, wird die ganze Ansicht zurückgedreht */
 html.rotL body,html.rotR body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;overflow:hidden}
@@ -110,7 +110,7 @@ const SET_KEY='nachtfahrt-settings';
 try{const o=JSON.parse(localStorage.getItem(SET_KEY)||'{}');const num=(k,a,b)=>{if(typeof o[k]==='number'&&isFinite(o[k]))st[k]=Math.min(b,Math.max(a,o[k]))};num('rain',0,1);num('rainVol',0,1);num('engine',0,1);num('speed',0,130);for(const k of['storm','wipers','night','autoSpeed','fog','mist'])if(typeof o[k]==='boolean')st[k]=o[k]}catch(e){}
 let lastSet='';function saveSet(){try{const v=JSON.stringify({rain:st.rain,rainVol:st.rainVol,engine:st.engine,speed:st.speed,storm:st.storm,wipers:st.wipers,night:st.night,autoSpeed:st.autoSpeed,fog:st.fog,mist:st.mist});if(v!==lastSet){localStorage.setItem(SET_KEY,v);lastSet=v}}catch(e){}}
 setInterval(saveSet,1000);addEventListener('pagehide',saveSet);
-const NAMES=['Wald','Felder','Dorf','Berge','Tunnel'],WALD=0,FELD=1,DORF=2,BERG=3,TUN=4;
+const NAMES=['Wald','Felder','Dorf','Berge','Tunnel','Allee'],WALD=0,FELD=1,DORF=2,BERG=3,TUN=4,ALLEE=5;
 let OX=0,W=0,H=0,DPR=1,S=1,W2=0,hY=0,dashY=0,roofH=0,y0=0,started=false;
 const DY0=330,by=y=>H-(844-y)*S;
 
@@ -198,42 +198,68 @@ function makeSigns(v){const[name,sub]=v;let nx;do{nx=VILLAGES[R()*VILLAGES.lengt
  sprite(k+'o',bw2/(bh2+PH),(bh2+PH)/PXM*571,(g,w,h,lit)=>{const sc=h/(bh2+PH);g.scale(sc,sc);drawO(g,lit)},{ph:600});
  return k}
 
+
+sprite('alleeTree',1.15,9200,(g,w,h,lit)=>{const r=rng(17);g.lineCap='round';
+ function br(x,y,a,len,wd,d){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.strokeStyle=lit?(d<1?'#4d433b':'#3d342e'):'#07090d';g.lineWidth=wd;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();if(d<6){const sp=d<1?.55:.42;br(x2,y2,a-sp+(r()-.5)*.25,len*(.62+r()*.1),wd*.62,d+1);br(x2,y2,a+sp+(r()-.5)*.25,len*(.62+r()*.1),wd*.62,d+1);if(d<3)br(x2,y2,a+(r()-.5)*.3,len*(.55+r()*.1),wd*.55,d+1)}}
+ br(w/2,h,-PI/2,h*.3,w*.06,0)});
+sprite('gore',.9,2300,(g,w,h,lit)=>{g.fillStyle=lit?'#7b7f87':'#07090d';g.fillRect(w*.47,h*.45,w*.06,h*.55);g.fillStyle=lit?'#f2c11a':'#0b0d12';rr(g,w*.05,h*.05,w*.9,h*.42,8);g.fill();if(!lit)return;g.strokeStyle='#161616';g.lineWidth=w*.03;rr(g,w*.1,h*.08,w*.8,h*.36,6);g.stroke();
+ g.save();g.translate(w*.5,h*.27);g.rotate(-PI/4);g.fillStyle='#161616';g.fillRect(-w*.22,-w*.04,w*.3,w*.08);g.beginPath();g.moveTo(w*.22,0);g.lineTo(w*.06,-w*.13);g.lineTo(w*.06,w*.13);g.fill();g.restore()},{c:1});
+let exitN=0;function makeExitSign(names){const m=mk(10,10).getContext('2d');m.font=sFont(52);const tw=Math.max(...names.map(q=>m.measureText(q).width));const bw=tw+200,bh=170,PH=300,k='exit'+(++exitN);
+ sprite(k,bw/(bh+PH),(bh+PH)/85*571,(g,w,h,lit)=>{const sc=h/(bh+PH);g.scale(sc,sc);g.fillStyle=lit?'#7b7f87':'#07090d';g.fillRect(bw*.2-8,bh-4,16,PH+4);g.fillRect(bw*.8-8,bh-4,16,PH+4);g.fillStyle=lit?'#f2c11a':'#0b0d12';rr(g,0,0,bw,bh,8);g.fill();if(!lit)return;
+  g.strokeStyle='#161616';g.lineWidth=5;rr(g,8,8,bw-16,bh-16,5);g.stroke();g.fillStyle='#161616';g.font=sFont(52);g.textAlign='left';g.textBaseline='middle';g.fillText(names[0],30,60);g.fillText(names[1],30,118);
+  g.save();g.translate(bw-85,bh/2+6);g.rotate(-PI/4);g.lineWidth=13;g.strokeStyle='#161616';g.beginPath();g.moveTo(-42,0);g.lineTo(20,0);g.stroke();g.beginPath();g.moveTo(44,0);g.lineTo(14,-24);g.lineTo(14,24);g.closePath();g.fill();g.restore()},{ph:520});return k}
+
 /* ---------- road generator ---------- */
 const SEG=1000,RW=2000,CAMH=950,DRAW=150,CAMD=1.3,TW=2700,TH=3000,TC=700;
 let segs=[],base=0,pos=0;
 // landscape lengths in metres (1 segment = 1.75 m)
-const LEN=[()=>2970+R()*1260,()=>2970+R()*1260,()=>650+R()*140,()=>2970+R()*1260,()=>350];
-const gen={i:0,len:0,c0:0,c1:0,h0:0,h1:0,cc:0,hh:0,b:WALD,left:Math.round(LEN[WALD]()/1.75)};
+const LEN=[()=>2700+R()*1300,()=>2700+R()*1300,()=>650+R()*140,()=>2700+R()*1300,()=>350,()=>2970+R()*1260];
+const gen={hw:1,cut:0,aI:0,br:0,sideL:null,sideR:null,i:0,len:0,c0:0,c1:0,h0:0,h1:0,cc:0,hh:0,b:WALD,left:Math.round(LEN[WALD]()/1.75)};
 function newSection(){gen.i=0;gen.c0=gen.cc;gen.h0=gen.hh;gen.mt=!st.mist||R()<.6?0:.3+R()*.7;
  if(gen.b===TUN){gen.len=50;gen.c1=(R()*2-1)*1.2;gen.h1=gen.h0}
+ else if(gen.b===ALLEE){gen.len=60+(R()*120|0);gen.c1=R()<.4?0:(R()*2-1)*2.2;gen.h1=cl(gen.h0+(R()*2-1)*700,-6000,6000)}
  else{gen.len=50+(R()*110|0);gen.c1=R()<.3?0:(R()*2-1)*(gen.b===BERG?5.5:4);gen.h1=cl(gen.h0+(R()*2-1)*(gen.b===BERG?2600:gen.b===FELD?1100:1600),-6000,6000)}}
-function populate(s){const b=s.b,i=s.i,sp=[];s.sp=sp;const P=(k,o,sc)=>sp.push({k,o,sc:sc||1});
+function populate(s){const b=s.b,i=s.i,sp=[];s.sp=sp;const P=(k,o,sc,el)=>sp.push({k,o,sc:sc||1,el:el||0});
  if(b===TUN){s.tunnel=true;if(i%4===0)s.lamp=1;return}
  if(R()<1/110){const q=R();s.dmg={k:q<.45?'patch':q<.8?'crack':'hole',o:R()*1.6-.8,w:.1+R()*.3,r:R()}}
- if(i%28===0){P(b===WALD&&R()<.03?'postowl':'post',1.12);P(b===WALD&&R()<.03?'postowl':'post',-1.12)}
+ if(i%28===0){const ew=(s.hw2||1)+.12;P(b===WALD&&R()<.03?'postowl':'post',ew);P(b===WALD&&R()<.03?'postowl':'post',-ew)}
  const pn=()=>'pine'+(R()*3|0);
  if(b===WALD){if(R()<1/1600){const fr=R()<.5;s.fox={from:fr?1.9:-1.9,to:fr?-2.1:2.1,t0:0}}if(R()<1/900)P('logs',(R()<.5?-1:1)*1.35);if(R()<1/1400){const sd=R()<.5?-1:1;s.deer={o:sd*(1.45+R()*1.1),pairs:[{dx:0,dh:0,ph:R()*9},{dx:(R()*.5+.4)*RW*sd,dh:(R()-.5)*160,ph:R()*9}]}}if(R()<.8)P(R()<.75?pn():'birch',1.25+R()*1.4,.8+R()*.5);if(R()<.8)P(R()<.75?pn():'birch',-1.25-R()*1.4,.8+R()*.5);if(R()<.7)P(pn(),3+R()*3,.9+R()*.4);if(R()<.7)P(pn(),-3-R()*3,.9+R()*.4)}
  else if(b===FELD){if(R()<1/450)P('stand',(R()<.5?-1:1)*(2.4+R()*3),.9+R()*.2);if(R()<1/1500)P('shelter',1.22);if(R()<1/700)P('farm',(R()<.5?-1:1)*(3+R()*3));if(i%5===0)P('fence',1.5);if(R()<.035)P('birch',2+R()*5,.8+R()*.4);if(R()<.035)P('birch',-2-R()*5,.8+R()*.4);if(R()<.03)P('bush',(R()<.5?-1:1)*(1.6+R()*3))}
  else if(b===DORF){if(gen.signIn){P(gen.vk+'i',1.2);gen.signIn=false;gen.dIdx=0}const inner=++gen.dIdx>14&&gen.left>12;const hk=()=>R()<.2?'houseTV'+(R()*2|0):'house'+(R()*3|0);if(inner&&i%8===0)P(hk(),2.1+R()*.8);if(inner&&i%8===4)P(hk(),-2.1-R()*.8);if(i%12===0){P('lampR',1.22);s.lampLight=1;if(R()<.2)P('cat',1.42)}if(i%12===6&&R()<.5){P('lampL',-1.22);s.lampLight=1}if(R()<.06)P('bush',(R()<.5?-1:1)*(1.5+R()*.4),.7)}
+ else if(b===ALLEE){const hw=s.hw2,cut=s.cut2,H=1300*cut,e1=hw+.15+1.15*cut;
+  for(const sd of[-1,1]){const key=sd<0?'sideL':'sideR';let f=gen[key];
+   if(!f||f.left<=0){const q=R();f=gen[key]=cut<.9?{k:'trees',left:12}:(sd>0&&q<.17)?{k:R()<.6?'exit':'entry',left:150,n:0}:q<.4?{k:'wall',left:100+(R()*120|0)}:{k:'trees',left:80+(R()*160|0)}}
+   f.left--;f.n=(f.n||0)+1;
+   if(f.k==='trees'){if(i%6===(sd>0?0:3))P('alleeTree',sd*(cut>.05?e1+.3:hw+.35),.85+R()*.25,cut>.05?H:0)}
+   else if(f.k==='wall')s[sd<0?'wallL':'wallR']=1;
+   else{const n=f.n;let i0=hw,i1=hw;
+    if(f.k==='exit'){if(n===2){const v1=VILLAGES[R()*VILLAGES.length|0][0];let v2;do{v2=VILLAGES[R()*VILLAGES.length|0][0]}while(v2===v1);P(makeExitSign([v1,v2]),e1+.25,1,H)}
+     if(n>60){const u=Math.min(1,(n-60)/14);i1=hw+u*.95;if(n>95){i0=hw+(n-95)*.07;i1=i0+.95}}if(n===97)P('gore',hw+.6,1,0)}
+    else{const m=150-n;if(m>60){const u=Math.min(1,(m-60)/14);i1=hw+u*.95;if(m>95){i0=hw+(m-95)*.07;i1=i0+.95}}}
+    if(i1>hw+.01)s.ramp=[i0,i1]}}
+  if(cut>.95&&!gen.br&&R()<1/650)gen.br=7;if(gen.br){s.bridge=8-gen.br;gen.br--}}
  else if(b===BERG){s.rail=true;if(R()<.45)P('rock',-1.3-R()*1.2,.8+R()*.8);if(R()<.6)P(pn(),-2-R()*3,.9+R()*.4);if(R()<.2)P(pn(),3+R()*4,.8+R()*.3)}}
 function pushSeg(){if(gen.i>=gen.len)newSection();
  const e1=(1-Math.cos(gen.i/gen.len*PI))/2,e2=(1-Math.cos((gen.i+1)/gen.len*PI))/2;
  const prev=segs[segs.length-1],curve=lerp(gen.c0,gen.c1,e1),y2=lerp(gen.h0,gen.h1,e2);
  const s={i:base+segs.length,curve,y1:prev?prev.y2:y2,y2,b:gen.b,sp:null,p1:{},p2:{},tunnel:false,portal:false,lamp:0,lampLight:0,rail:false,z:0};
- gen.i++;gen.cc=curve;gen.hh=y2;populate(s);gen.mv=(gen.mv||0)+((gen.mt||0)*[.9,1.25,.55,1,0][s.b]-(gen.mv||0))*.012;s.mist=gen.mv;if(s.b===DORF&&gen.left===1&&gen.vk)s.sp.push({k:gen.vk+'o',o:1.2,sc:1});if(s.tunnel&&!(prev&&prev.tunnel))s.portal=true;
- if(--gen.left<=0)setGen((gen.b+1)%5);
+ gen.i++;gen.cc=curve;gen.hh=y2;
+ {const al=gen.b===ALLEE;gen.aI=al?(gen.aI||0)+1:0;const wide=al&&gen.aI>320&&gen.left>110,hw0=gen.hw,c0=gen.cut;gen.hw+=cl((wide?2:1)-gen.hw,-1/70,1/70);gen.cut+=cl((wide?1:0)-gen.cut,-1/70,1/70);s.hw1=hw0;s.hw2=gen.hw;s.cut1=c0;s.cut2=gen.cut}
+ populate(s);gen.mv=(gen.mv||0)+((gen.mt||0)*[.9,1.25,.55,1,0,1][s.b]-(gen.mv||0))*.012;s.mist=gen.mv;if(s.b===DORF&&gen.left===1&&gen.vk)s.sp.push({k:gen.vk+'o',o:1.2,sc:1});if(s.tunnel&&!(prev&&prev.tunnel))s.portal=true;
+ if(--gen.left<=0)setGen((gen.b+1)%6);
  segs.push(s)}
 const seg=i=>segs[i-base];
 function ensure(){const p=Math.floor(pos/SEG);while(base+segs.length<p+DRAW+2)pushSeg();while(p-base>2){segs.shift();base++}}
-function regenFrom(k){const keep=k-base+1;if(keep>0&&keep<segs.length){segs.length=keep;const l=segs[keep-1];gen.cc=l.curve;gen.hh=l.y2}gen.i=gen.len}
-const ASPD=[70,90,45,80,80];let drift=0,driftTo=0,driftT=3;function targetSpeed(){return st.autoSpeed?ASPD[seg(Math.floor(pos/SEG)+40).b]+drift:st.speed}
+function regenFrom(k){const keep=k-base+1;if(keep>0&&keep<segs.length){segs.length=keep;const l=segs[keep-1];gen.cc=l.curve;gen.hh=l.y2;gen.hw=l.hw2||1;gen.cut=l.cut2||0;gen.br=0}gen.i=gen.len}
+const ASPD=[70,90,45,80,80,95];let drift=0,driftTo=0,driftT=3;function targetSpeed(){return st.autoSpeed?ASPD[seg(Math.floor(pos/SEG)+40).b]+drift:st.speed}
 function setGen(b){if(b===DORF){gen.vk=makeSigns(VILLAGES[R()*VILLAGES.length|0]);gen.signIn=true}gen.b=b;st.biome=b;gen.left=Math.round(LEN[b]()/1.75);gen.i=gen.len}
-function nextBiome(tb){const b=tb==null?(st.biome+1)%5:tb;regenFrom(Math.floor(pos/SEG)+DRAW-14);const l=segs[segs.length-1];if(l&&l.b===DORF&&gen.vk&&!segs.some(q=>q.sp&&q.sp.some(p=>p.k===gen.vk+'o')))l.sp.push({k:gen.vk+'o',o:1.2,sc:1});setGen(b)}
+function nextBiome(tb){const b=tb==null?(st.biome+1)%6:tb;regenFrom(Math.floor(pos/SEG)+DRAW-14);const l=segs[segs.length-1];if(l&&l.b===DORF&&gen.vk&&!segs.some(q=>q.sp&&q.sp.some(p=>p.k===gen.vk+'o')))l.sp.push({k:gen.vk+'o',o:1.2,sc:1});setGen(b)}
 const RIDGE=Array.from({length:11},()=>5200+R()*6000);
 
 /* ---------- palettes ---------- */
 const SKY={dt:[22,25,46],dm:[44,44,72],dh:[88,72,94],nt:[3,5,10],nm:[8,10,19],nh:[18,21,32]};
-const GROUND=[[40,54,36],[66,60,42],[66,66,68],[52,56,50],[78,66,52]];
+const GROUND=[[40,54,36],[66,60,42],[66,66,68],[52,56,50],[78,66,52],[44,54,38]];
 
 /* ---------- background layers ---------- */
 let bgCache={},clouds=null;
@@ -435,13 +461,13 @@ function knock(t,k){const o=AC.createOscillator(),g=gn(0);o.type='sine';o.freque
  tick(t+.014,320,.03*k,.05,M)}
 function thunder(d){if(!AC)return;const t=AC.currentTime+.05,dur=6+R()*5,s=AC.createBufferSource();s.buffer=au.B;s.loop=true;const e=gn(0);chain(s,bq('lowpass',170-d*70,.7),e,au.wx);const pk=.5-d*.25;
  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(pk*.55,t+.5+R()*.7);let tt=t+1.3;while(tt<t+dur*.6){e.gain.linearRampToValueAtTime(pk*(.35+R()*.65),tt);tt+=.3+R()*.8}e.gain.linearRampToValueAtTime(pk*.25,t+dur*.8);e.gain.linearRampToValueAtTime(0,t+dur);s.start(t,R()*3);s.stop(t+dur+.1)}
-function audioUpdate(dt,rpm){if(!AC||AC.state!=='running')return;const now=AC.currentTime,wet=st.rain,sp=curSpeed/120,dry=1-tunT;
+function audioUpdate(dt,rpm){if(!AC||AC.state!=='running')return;const now=AC.currentTime,wet=st.rain,sp=curSpeed/120,dry=1-covT;
  if((gustT-=dt)<=0){gustT=1.5+R()*3;gust=.7+R()*.6}const rate=wet>0?(5+Math.pow(wet,1.4)*122)*gust:0,lvl=.4+wet*.15;ticks+=dt*rate*dry;thuds+=dt*wet*wet*5*dry;
- while(ticks>1){ticks--;const tt=now+R()*.06;if(R()<.8)plink(tt,lvl);else glassTap(tt,lvl)}
- while(thuds>1){thuds--;tick(now+R()*.06,300+R()*350,.025+R()*.03,.08)}
+ const win=Math.max(.06,Math.min(1.5,dt));while(ticks>1){ticks--;const tt=now+R()*win;if(R()<.8)plink(tt,lvl);else glassTap(tt,lvl)}
+ while(thuds>1){thuds--;tick(now+R()*win,300+R()*350,.025+R()*.03,.08)}
  if((audT-=dt)>0)return;audT=.1;const k=.35;au.rv.gain.setTargetAtTime(st.rainVol,now,.08);
  au.rain.gain.setTargetAtTime(wet>0?.01+Math.pow(wet,1.5)*.07:0,now,k);au.roof.gain.setTargetAtTime(Math.pow(wet,2)*.025,now,k);au.roofLow.gain.setTargetAtTime(wet*.06,now,k);
- au.wx.frequency.setTargetAtTime(tunT>.5?450:12000,now,.3);au.wxg.gain.setTargetAtTime(1-tunT*.8,now,.4);
+ au.wx.frequency.setTargetAtTime(covT>.5?450:12000,now,.3);au.wxg.gain.setTargetAtTime(1-covT*.8,now,.4);
  au.hiss.gain.setTargetAtTime((.025+.1*wet)*sp*(1+tunT*.9),now,k);au.hissF.frequency.setTargetAtTime(900+sp*900,now,k);
  const eOn=engineOn?1:0;au.rumble.gain.setTargetAtTime(st.engine*(.22*eOn+sp*.3)*(1+tunT*.5),now,engineOn?k:.25);
  engRpm+=(rpm-engRpm)*(1-Math.exp(-.1/(Math.abs(rpm-engRpm)>250?.6:3.5)));const f=Math.max(engRpm,350)/30;au.o[0].frequency.setTargetAtTime(f,now,.4);au.o[1].frequency.setTargetAtTime(f/2,now,.4);au.o[2].frequency.setTargetAtTime(f*1.5,now,.4);
@@ -460,7 +486,7 @@ function carSndEnd(c){if(!c.snd||!AC)return;const n=c.snd,now=AC.currentTime,vr=
  n.bp.frequency.setTargetAtTime(900*dop,now,.08);n.o.frequency.setTargetAtTime(c.v*.9*dop,now,.08);if(n.pn)n.pn.pan.setTargetAtTime(-.75,now,.1);
  n.g.gain.setTargetAtTime(0,now+.05,.45);n.og.gain.setTargetAtTime(0,now+.05,.4);n.src.stop(now+2.5);n.o.stop(now+2.5);c.snd=null}
 /* ---------- update ---------- */
-let mistNow=0,wisps=Array.from({length:14},()=>({d:R(),x:R()*2-1,s:.6+R()*.8})),headAct=null,headNext=20,engineOn=true,stopT=0,rpm=1800,lastT=0;
+let covT=0,mistNow=0,wisps=Array.from({length:14},()=>({d:R(),x:R()*2-1,s:.6+R()*.8})),headAct=null,headNext=20,engineOn=true,stopT=0,rpm=1800,lastT=0;
 function update(dt,t){
  if((driftT-=dt)<=0){driftT=3+R()*9;driftTo=(R()*2-1)*3}drift+=(driftTo-drift)*(1-Math.exp(-dt*(.5+R()*.5)));
  {const tg=targetSpeed(),d=tg-curSpeed;if(d>0)curSpeed=Math.min(tg,curSpeed+Math.min(3.5,d*.35+.4)*dt);else if(d<0)curSpeed=Math.max(tg,curSpeed-Math.max(5,-d*.5)*dt)}
@@ -472,28 +498,28 @@ function update(dt,t){
  nightT+=((st.night?1:0)-nightT)*(1-Math.exp(-dt*.32));
  const ps=seg(Math.floor(pos/SEG));mistNow+=((seg(Math.floor(pos/SEG)+12).mist||0)-mistNow)*(1-Math.exp(-dt*.6));
  for(const w of wisps){w.d-=dt*(.04+curSpeed/900);if(w.d<=0){w.d=1;w.x=R()*2-1;w.s=.6+R()*.8}}
- tunT+=((ps.tunnel?1:0)-tunT)*(1-Math.exp(-dt*2.2));
+ tunT+=((ps.tunnel?1:0)-tunT)*(1-Math.exp(-dt*2.2));covT+=((ps.tunnel||ps.bridge?1:0)-covT)*(1-Math.exp(-dt*2.6));
  bgOff+=ps.curve*(dz/SEG)*.0014*W;cloudOff+=dt*3+ps.curve*(dz/SEG)*.00048*W;
  wheelAng+=(ps.curve*.05-wheelAng)*(1-Math.exp(-dt*1.8));
- let nb=seg(Math.floor(pos/SEG)+80).b;if(nb===TUN)nb=BERG;if(nb!==bgCur){bgPrev=bgCur;bgCur=nb;bgMix=0}bgMix=Math.min(1,bgMix+dt/9);
+ let nb=seg(Math.floor(pos/SEG)+80).b;if(nb===TUN)nb=BERG;if(nb===ALLEE)nb=FELD;if(nb!==bgCur){bgPrev=bgCur;bgCur=nb;bgMix=0}bgMix=Math.min(1,bgMix+dt/9);
  const gear=curSpeed<25?2:curSpeed<42?3:curSpeed<62?4:5;rpm=lerp(rpm,!engineOn?0:Math.max(850,curSpeed*[0,0,72,50,38,29][gear]),1-Math.exp(-dt*3));
  // lightning
  if(st.storm&&(lightT-=dt)<=0){lightT=14+R()*30;const n=1+(R()*3|0);for(let i=0;i<n;i++)flashes.push({s:t+i*(.09+R()*.15),a:.25+R()*.3});const del=2+R()*5;setTimeout(()=>thunder((del-2)/5),del*1000)}
  flashes=flashes.filter(f=>t-f.s<2);
  // oncoming car
  const carSeg=zw=>{const i=Math.min(base+segs.length-1,Math.max(base,Math.floor(zw/SEG)));return segs[i-base]};
- if(!cars.length&&(carT-=dt)<=0){const off=(R()*2-1)*5;let zw=pos+(DRAW-4)*SEG;const v=ASPD[carSeg(zw).b]+off;cars.push({zw,v,off});while(R()<.12){zw+=(18+R()*26)*SEG;cars.push({zw,v,off})}carT=(st.biome===DORF?12:22)+R()*40}
+ if(!cars.length&&(carT-=dt)<=0){const off=(R()*2-1)*5;let zw=pos+(DRAW-4)*SEG;const v=ASPD[carSeg(zw).b]+off;cars.push({zw,v,off});while(R()<.12){zw+=(18+R()*26)*SEG;cars.push({zw,v,off})}carT=(st.biome===DORF?12:st.biome===ALLEE?8:22)+R()*(st.biome===ALLEE?22:40)}
  for(const c of cars){c.v+=(ASPD[carSeg(c.zw-25*SEG).b]+c.off-c.v)*(1-Math.exp(-dt*.5));c.zw-=c.v*158.7*dt}for(const c of cars)if(c.zw-pos<SEG*.6)carSndEnd(c);cars=cars.filter(c=>c.zw-pos>=SEG*.6);for(const c of cars)carSnd(c);
  carGlare=cars.reduce((m,c)=>Math.max(m,Math.pow(cl(1-(c.zw-pos)/(55*SEG),0,1),2)),0);
  // wipers
  const w0=wip[0];
- const effR=st.rain*(1-tunT);
+ const effR=st.rain*(1-covT);
  if(wPhase<0){if(st.wipers){wPause-=dt;if(wPause<=0){if(effR<.02&&drops.length<20)wPause=1;else{wPhase=0;wiperSnd(lerp(1.3,.95,effR))}}}}
  else{wPhase+=dt/lerp(1.3,.95,effR);if(wPhase>=1){wPhase=-1;wPause=effR>.82?.08:effR<.02?6:lerp(11,.4,Math.pow(cl(effR/.82,0,1),.75))}}
  const e=wPhase<0?0:(1-Math.cos(wPhase*TAU))/2;
  for(const w of wip){w.pa=w.a;w.a=-.03+(w.end+.03)*e}
  // drops
- const glassTop=roofH,gx0=0,gx1=W;const rate=st.rain*60*(1-tunT)*(.6+curSpeed/150);let nn=rate*dt;
+ const glassTop=roofH,gx0=0,gx1=W;const rate=st.rain*60*(1-covT)*(.6+curSpeed/150);let nn=rate*dt;
  while(nn>0){if(R()<nn){const r=S*(.7+Math.pow(R(),3)*4.4);drops.push({x:gx0+R()*(gx1-gx0),y:glassTop+R()*(dashY-glassTop),r,run:r>3.2*S&&R()<.35?-(1+R()*4):0,ty:0})}nn-=1}
  if(drops.length>460)drops.splice(0,drops.length-460);
  const air=Math.max(0,(curSpeed-65)/60),evap=S*.09*cl(1-effR/.12,0,1)*dt;
@@ -540,7 +566,7 @@ function render(t){
  const pIdx=Math.floor(pos/SEG),ps=seg(pIdx),pct=(pos%SEG)/SEG,camY=lerp(ps.y1,ps.y2,pct)+CAMH,camX=RW*.5;
  let x=0,dx=-ps.curve*pct;lampZ.length=0;tunLampZ.length=0;
  const proj=(p,wx,wy,wz)=>{const z=Math.max(wz,40),sc=CAMD/z;p.s=sc;p.x=W2+sc*(wx-camX)*W2;p.y=hY-sc*(wy-camY)*W2;p.w=sc*RW*W2;p.z=z};
- for(let k=0;k<DRAW;k++){const s=seg(pIdx+k);const z1=(pIdx+k)*SEG-pos;proj(s.p1,x,s.y1,z1);proj(s.p2,x+dx,s.y2,z1+SEG);s.z=z1;x+=dx;dx+=s.curve;
+ for(let k=0;k<DRAW;k++){const s=seg(pIdx+k);const z1=(pIdx+k)*SEG-pos;proj(s.p1,x-(s.hw1-1)*RW,s.y1,z1);proj(s.p2,x+dx-(s.hw2-1)*RW,s.y2,z1+SEG);s.p1.w*=s.hw1;s.p2.w*=s.hw2;s.z=z1;x+=dx;dx+=s.curve;
   if(s.lampLight)lampZ.push(z1);if(s.lamp)tunLampZ.push(z1)}
  lampWarm=0;for(const z of lampZ)lampWarm=Math.max(lampWarm,Math.exp(-Math.pow((z-1.2*SEG)/(2.2*SEG),2)));
  tunPulse=0;for(const z of tunLampZ)tunPulse=Math.max(tunPulse,Math.exp(-Math.pow((z-.8*SEG)/(1.1*SEG),2)));
@@ -557,15 +583,32 @@ function render(t){
    if(s.tunnel){ctx.fillRect(Math.min(a.x,b.x)-a.s*TW*W2,b.y,(a.s+b.s)*TW*W2+Math.abs(a.x-b.x),a.y-b.y+1)}else ctx.fillRect(0,b.y,W,a.y-b.y+1);
    ctx.fillStyle=col(groundU,mix(gl,[90,88,84],.4),.75);quad(a.x-a.w*1.12,a.y+.5,a.x+a.w*1.12,a.y+.5,b.x+b.w*1.12,b.y,b.x-b.w*1.12,b.y);
    ctx.fillStyle=col(roadU,[58,60,68],1);quad(a.x-a.w,a.y+.5,a.x+a.w,a.y+.5,b.x+b.w,b.y,b.x-b.w,b.y);
-   ctx.fillStyle=col(lineU,[228,228,218],1);const l1=.035;
+   ctx.fillStyle=col(lineU,[228,228,218],1);const l1=.035/(s.hw2||1);
    quad(a.x-a.w,a.y,a.x-a.w*(1-l1),a.y,b.x-b.w*(1-l1),b.y,b.x-b.w,b.y);quad(a.x+a.w*(1-l1),a.y,a.x+a.w,a.y,b.x+b.w,b.y,b.x+b.w*(1-l1),b.y);
-   if(s.i%6<3)quad(a.x-a.w*.018,a.y,a.x+a.w*.018,a.y,b.x+b.w*.018,b.y,b.x-b.w*.018,b.y);
+   if((s.hw2||1)>1.3){const q=(o,w)=>quad(a.x+a.w*(o-w),a.y,a.x+a.w*(o+w),a.y,b.x+b.w*(o+w),b.y,b.x+b.w*(o-w),b.y);q(-.016,.006);q(.016,.006);if(s.i%6<3){q(.5,.008);q(-.5,.008)}}
+   else if(s.i%6<3)quad(a.x-a.w*.018,a.y,a.x+a.w*.018,a.y,b.x+b.w*.018,b.y,b.x-b.w*.018,b.y);
+   if(s.ramp){const XR=(p,o)=>p.x+p.s*o*RW*W2,[i0,i1]=s.ramp;ctx.fillStyle=col(roadU,[58,60,68],1);quad(XR(a,i0),a.y+.5,XR(a,i1+.08),a.y+.5,XR(b,i1+.08),b.y,XR(b,i0),b.y);
+    ctx.fillStyle=col(lineU,[228,228,218],1);quad(XR(a,i1),a.y,XR(a,i1+.035),a.y,XR(b,i1+.035),b.y,XR(b,i1),b.y);
+    if(i0>s.hw2+.05){quad(XR(a,i0),a.y,XR(a,i0+.035),a.y,XR(b,i0+.035),b.y,XR(b,i0),b.y);if(s.i%4===0){ctx.fillStyle=col(lineU,[170,170,165],.9);quad(XR(a,s.hw2),a.y,XR(a,i0),a.y-(a.y-b.y)*.55,XR(a,i0),a.y-(a.y-b.y)*.8,XR(a,s.hw2),a.y-(a.y-b.y)*.25)}}
+    else if(s.i%4<2)quad(XR(a,s.hw2-.03),a.y,XR(a,s.hw2+.03),a.y,XR(b,s.hw2+.03),b.y,XR(b,s.hw2-.03),b.y)}
    if(s.dmg&&k>1){const d=s.dmg,qx=(p,o)=>p.x+p.w*o;
     if(d.k==='patch'){ctx.fillStyle=col(mix(roadU,[0,0,0],.3),[46,48,54],1);quad(qx(a,d.o-d.w),a.y+.5,qx(a,d.o+d.w),a.y+.5,qx(b,d.o+d.w*.9),b.y,qx(b,d.o-d.w*1.1),b.y)}
     else if(d.k==='crack'){ctx.strokeStyle=col(mix(roadU,[0,0,0],.5),[22,23,26],1);ctx.lineWidth=Math.max(.6,a.w*.008);ctx.beginPath();ctx.moveTo(qx(a,d.o),a.y);ctx.lineTo(qx(a,d.o+d.w*.5)*.5+qx(b,d.o-d.w*.3)*.5,(a.y+b.y)/2);ctx.lineTo(qx(b,d.o+d.w*.2),b.y);ctx.stroke()}
     else{const cx=(qx(a,d.o)+qx(b,d.o))/2,cy=(a.y+b.y)/2,rx=Math.max(.8,(a.w+b.w)/2*d.w*.45),ry=Math.max(.5,(a.y-b.y)*.32);ctx.fillStyle=col([6,6,8],[14,14,16],1);ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.fill();ctx.strokeStyle=col(roadU,[96,98,104],1);ctx.lineWidth=Math.max(.5,ry*.18);ctx.beginPath();ctx.ellipse(cx,cy-ry*.1,rx,ry,0,PI*1.05,PI*1.95);ctx.stroke()}}
    if(Lh>.02&&!s.tunnel){ctx.fillStyle=`rgba(200,210,235,${(Lh*.09*wet*(1-fog)).toFixed(3)})`;quad(a.x+a.w*.08,a.y,a.x+a.w*.92,a.y,b.x+b.w*.92,b.y,b.x+b.w*.08,b.y)}}
   const X=(p,o)=>p.x+p.s*o*W2,Y=(p,h)=>p.y-p.s*h*W2;
+  if((s.cut2||0)>.02){const cut=s.cut2,H=1300*cut;for(const sd of[-1,1]){const base=sd>0&&s.ramp?Math.max(s.hw2,s.ramp[1]+.08):s.hw2,e0=(base+.15)*RW*sd,e1=e0+1.15*cut*RW*sd,ed=sd>0?W+60:-60;
+    ctx.fillStyle=col(mix(groundU,[12,14,12],.2),[62,76,52],.7);quad(X(a,e0),Y(a,0),X(a,e1),Y(a,H),X(b,e1),Y(b,H),X(b,e0),Y(b,0));
+    ctx.fillStyle=col(groundU,[40,50,36],.25);quad(X(a,e1),Y(a,H),ed,Y(a,H),ed,Y(b,H),X(b,e1),Y(b,H));
+    if(s[sd<0?'wallL':'wallR']){const w0=e1+.05*RW*sd,WH=H+2100;ctx.fillStyle=col(mix(groundU,[20,24,22],.5),[96,104,98],.6);quad(X(a,w0),Y(a,H),X(a,w0),Y(a,WH),X(b,w0),Y(b,WH),X(b,w0),Y(b,H));
+     if(s.i%3===0){ctx.fillStyle=col([8,9,10],[60,66,62],.6);quad(X(a,w0),Y(a,H),X(a,w0),Y(a,WH),X(a,w0)+a.s*90*W2*sd,Y(a,WH),X(a,w0)+a.s*90*W2*sd,Y(a,H))}}}}
+  if(s.bridge){const hb=((s.hw2||1)+1.4)*RW,BH=2900,cc=sh=>{let c=mix(mix([30,31,36],[10,10,13],n),[120,122,126],cl(Lh*.6,0,1));return rgb(mix(mix(c,[0,0,0],sh),fc,fog))};
+   ctx.fillStyle=cc(.45);quad(X(a,-hb),Y(a,BH),X(a,hb),Y(a,BH),X(b,hb),Y(b,BH),X(b,-hb),Y(b,BH));
+   ctx.fillStyle=cc(.25);quad(X(a,-hb),Y(a,0),X(a,-hb),Y(a,BH),X(b,-hb),Y(b,BH),X(b,-hb),Y(b,0));quad(X(a,hb),Y(a,0),X(a,hb),Y(a,BH),X(b,hb),Y(b,BH),X(b,hb),Y(b,0));
+   if(s.bridge===1&&a.z>60){const ow=hb+12*RW;ctx.beginPath();ctx.moveTo(X(a,-ow),Y(a,-300));ctx.lineTo(X(a,-ow),Y(a,BH+1100));ctx.lineTo(X(a,ow),Y(a,BH+1100));ctx.lineTo(X(a,ow),Y(a,-300));ctx.closePath();
+    ctx.moveTo(X(a,-hb),Y(a,-30));ctx.lineTo(X(a,-hb),Y(a,BH));ctx.lineTo(X(a,hb),Y(a,BH));ctx.lineTo(X(a,hb),Y(a,-30));ctx.closePath();ctx.fillStyle=cc(0);ctx.fill('evenodd');
+    ctx.fillStyle=cc(.15);ctx.fillRect(X(a,-ow),Y(a,BH+1100),X(a,ow)-X(a,-ow),Math.max(1,a.s*90*W2));ctx.fillRect(X(a,-ow),Y(a,BH+1500),X(a,ow)-X(a,-ow),Math.max(1,a.s*60*W2));
+    for(let k2=-12;k2<=12;k2++){const px=X(a,k2*RW*.8);ctx.fillRect(px,Y(a,BH+1500),Math.max(1,a.s*50*W2),Math.max(1,a.s*400*W2))}}}
   if(s.rail){ctx.fillStyle=col(mix(groundU,[30,32,36],.5),[118,122,130],.8);const o=RW*1.24;quad(X(a,o),Y(a,430),X(b,o),Y(b,430),X(b,o),Y(b,330),X(a,o),Y(a,330));if(s.i%2===0)quad(X(a,o),Y(a,0),X(a,o)+a.s*40*W2,Y(a,0),X(a,o)+a.s*40*W2,Y(a,430),X(a,o),Y(a,430))}
   if(s.tunnel){const wc=(sh)=>{let c=mix([22,18,14],[100,74,48],cl(tl*.85+Lh*.4,0,1));c=mix(c,[0,0,0],sh);return rgb(mix(c,tunFog,fog))};
    ctx.fillStyle=wc(0);quad(X(a,-TW),Y(a,0),X(a,-TW),Y(a,TH-TC),X(b,-TW),Y(b,TH-TC),X(b,-TW),Y(b,0));quad(X(a,TW),Y(a,0),X(a,TW),Y(a,TH-TC),X(b,TW),Y(b,TH-TC),X(b,TW),Y(b,0));
@@ -579,7 +622,7 @@ function render(t){
     ctx.fillStyle=rgb(mix(mix(mix([34,36,46],[10,11,15],n),[92,90,86],Lh*.7),fogC,Math.min(1,fog*1.05)));ctx.fill('evenodd');
     ctx.strokeStyle=rgb(mix(mix(mix([60,60,64],[20,20,24],n),[150,148,140],Lh*.7),fogC,Math.min(1,fog*1.05)));ctx.lineWidth=Math.max(1,a.s*260*W2);ctx.beginPath();ctx.moveTo(X(a,-TW),Y(a,0));ctx.lineTo(X(a,-TW),Y(a,TH-TC));ctx.lineTo(X(a,-TW+TC),Y(a,TH));ctx.lineTo(X(a,TW-TC),Y(a,TH));ctx.lineTo(X(a,TW),Y(a,TH-TC));ctx.lineTo(X(a,TW),Y(a,0));ctx.stroke()}}
   // sprites
-  for(const sp of s.sp){const d=SPR[sp.k],hh=d.h*sp.sc*a.s*W2;if(hh<.7)continue;const ww=hh*d.ar;let sx=X(a,sp.o*RW);if(d.c)sx-=ww/2;else if(sp.o<0)sx-=ww;const sy=a.y-hh;
+  for(const sp of s.sp){const d=SPR[sp.k],hh=d.h*sp.sc*a.s*W2;if(hh<.7)continue;const ww=hh*d.ar;let sx=X(a,sp.o*RW);if(d.c)sx-=ww/2;else if(sp.o<0)sx-=ww;const sy=(sp.el?Y(a,sp.el):a.y)-hh;
    if(sy>dashY||sx>W||sx+ww<0)continue;const al=1-fog;ctx.globalAlpha=al;ctx.drawImage(d.d,sx,sy,ww,hh);
    const lat=cl(1.3-(Math.abs(sp.o)-1)*.3,.15,1),lit=Math.min(1,Lh*lat+lamp*.75);if(lit>.02){ctx.globalAlpha=al*lit;ctx.drawImage(d.l,sx,sy,ww,hh)}
    if(d.glow){const gx=sx+d.glow[0]*ww,gy=sy+d.glow[1]*hh,r=Math.max(3,hh*.35)*(1+mi*1.2);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85*al;ctx.drawImage(GW,gx-r,gy-r,r*2,r*2);ctx.globalAlpha=.3*al;ctx.drawImage(GW,gx-r*2.6,gy-r*2.6,r*5.2,r*5.2);
@@ -610,7 +653,7 @@ function render(t){
  // headlight haze
  ctx.globalCompositeOperation='lighter';ctx.save();ctx.translate(W*.52,dashY+20*S);ctx.scale(1,.5);g=ctx.createRadialGradient(0,0,0,0,0,W*.85);g.addColorStop(0,`rgba(255,238,205,${(.1*(.4+st.rain)*(1-tunT*.5)).toFixed(3)})`);g.addColorStop(1,'rgba(255,238,205,0)');ctx.fillStyle=g;ctx.fillRect(-W,-W*1.8,W*2,W*1.8);ctx.restore();
  // falling rain
- const rn=Math.floor(streaks.length*st.rain*(1-tunT));if(rn>0){const vp=W*.52,sp=curSpeed/100,top=roofH,hh=dashY-top;
+ const rn=Math.floor(streaks.length*st.rain*(1-covT));if(rn>0){const vp=W*.52,sp=curSpeed/100,top=roofH,hh=dashY-top;
   for(let pass=0;pass<2;pass++){ctx.beginPath();for(let i=0;i<rn;i++){const s=streaks[i];s.y+=s.v*(1.1+sp*.6)*.016;if(s.y>1){s.y-=1;s.x=R()}const sy=top+s.y*hh,sx=s.x*W+(s.x*W-vp)*s.y*sp*.4,bright=sy>hY&&Math.abs(sx-vp)<W*.45;if(bright!==(pass===1))continue;const l=s.l*(10+sp*14)*S;ctx.moveTo(sx,sy);ctx.lineTo(sx+(sx-vp)*.04*sp-1.5*S,sy+l)}
    ctx.strokeStyle=pass?'rgba(255,240,215,.32)':'rgba(170,185,220,.13)';ctx.lineWidth=Math.max(1,S*.9);ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';
@@ -723,7 +766,7 @@ document.getElementById('bar').addEventListener('click',e=>{const b=e.target.clo
  else{closePop();if(k==='storm'){st.storm=!st.storm;if(st.storm)lightT=4+R()*5;toast(st.storm?'Gewitter an':'Gewitter aus')}
   else if(k==='wipers'){st.wipers=!st.wipers;toast(st.wipers?'Scheibenwischer an':'Scheibenwischer aus')}
   else if(k==='time'){st.night=!st.night;toast(st.night?'Nacht':'Dämmerung')}
-  else if(k==='scene'){sceneNext=((sceneNext==null?st.biome:sceneNext)+1)%5;toast(NAMES[sceneNext]);clearTimeout(sceneT);sceneT=setTimeout(()=>{nextBiome(sceneNext);sceneNext=null},1500)}}
+  else if(k==='scene'){sceneNext=((sceneNext==null?st.biome:sceneNext)+1)%6;toast(NAMES[sceneNext]);clearTimeout(sceneT);sceneT=setTimeout(()=>{nextBiome(sceneNext);sceneNext=null},1500)}}
  sync()});
 setInterval(()=>{if(popK==='speed'&&!st.autoSpeed&&st.speed===0)pval.textContent=SL.speed.f(0);if(popK==='speed'&&st.autoSpeed){const v=Math.round(targetSpeed());rngEl.value=v;pval.textContent=SL.speed.f(v)}if(!ui.classList.contains('hide')&&performance.now()-idle>(popK?9000:6000))hideUI()},500);
 let pd=null;
@@ -731,6 +774,9 @@ document.addEventListener('pointerdown',e=>{if(!started||startEl.contains(e.targ
 document.addEventListener('pointermove',e=>{if(!pd)return;const dx=vpX(e)-pd.x,dy=vpY(e)-pd.y;if(!pd.drag&&dx*dx+dy*dy>64)pd.drag=true;if(pd.drag){wipeFog(pd.lx,pd.ly,vpX(e),vpY(e));pd.lx=vpX(e);pd.ly=vpY(e)}});
 document.addEventListener('pointerup',()=>{if(!pd)return;if(!pd.drag){if(ui.classList.contains('hide'))showUI();else hideUI()}pd=null});
 document.addEventListener('pointercancel',()=>{pd=null});
+/* keep the rain going while the app is in the background (no animation frames then) */
+let bgTimer=0,bgLast=0;function bgAudio(){const n=performance.now()/1000,d=Math.min(1.5,n-bgLast);bgLast=n;audioUpdate(d,rpm)}
+document.addEventListener('visibilitychange',()=>{clearInterval(bgTimer);if(document.hidden&&started){bgLast=performance.now()/1000;bgTimer=setInterval(bgAudio,400)}});
 let wake=null;async function lockScreen(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&started)saveOdo();if(document.visibilityState==='visible'){lockScreen();if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}});
 startEl.addEventListener('click',()=>{if(started)return;started=true;lockPortrait();silentUnlock();try{startAudio();if(AC&&AC.resume)AC.resume().catch(()=>{})}catch(e){}lockScreen();startEl.classList.add('off');setTimeout(showUI,900)});
