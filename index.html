@@ -177,6 +177,14 @@ sprite('cat',.9,230,(g,w,h,lit)=>{const c=lit?'#4a4038':'#07090d';g.fillStyle=c;
  g.beginPath();g.moveTo(w*.26,h*.22);g.lineTo(w*.28,h*.02);g.lineTo(w*.42,h*.14);g.fill();g.beginPath();g.moveTo(w*.64,h*.22);g.lineTo(w*.62,h*.02);g.lineTo(w*.48,h*.14);g.fill();
  g.strokeStyle=c;g.lineWidth=w*.08;g.lineCap='round';g.beginPath();g.moveTo(w*.7,h*.92);g.quadraticCurveTo(w*.98,h*.9,w*.9,h*.6);g.stroke()},{c:1,eyes:[[.36,.3],[.54,.3]],er:.05});
 
+
+function carSide(flip,body){return(g,w,h,lit)=>{g.save();if(flip){g.translate(w,0);g.scale(-1,1)}const c=lit?body:'#07090d';g.fillStyle=c;g.beginPath();g.moveTo(w*.02,h*.78);g.lineTo(w*.02,h*.55);g.quadraticCurveTo(w*.04,h*.45,w*.2,h*.42);g.lineTo(w*.34,h*.1);g.lineTo(w*.7,h*.08);g.quadraticCurveTo(w*.8,h*.1,w*.86,h*.4);g.quadraticCurveTo(w*.98,h*.44,w*.98,h*.6);g.lineTo(w*.98,h*.78);g.closePath();g.fill();
+ g.fillStyle=lit?'#1b2230':'#05060a';g.beginPath();g.moveTo(w*.24,h*.42);g.lineTo(w*.36,h*.16);g.lineTo(w*.52,h*.15);g.lineTo(w*.52,h*.42);g.closePath();g.fill();g.beginPath();g.moveTo(w*.55,h*.42);g.lineTo(w*.55,h*.15);g.lineTo(w*.69,h*.14);g.lineTo(w*.8,h*.42);g.closePath();g.fill();
+ if(lit){g.fillStyle='rgba(200,215,240,.18)';g.fillRect(w*.38,h*.18,w*.1,h*.06)}
+ g.fillStyle='#0b0b0d';for(const x of[.2,.8]){g.beginPath();g.arc(w*x,h*.8,h*.19,0,TAU);g.fill()}if(lit){g.fillStyle='#4a4d54';for(const x of[.2,.8]){g.beginPath();g.arc(w*x,h*.8,h*.09,0,TAU);g.fill()}}
+ g.fillStyle='#fff2cc';g.fillRect(w*.015,h*.5,w*.035,h*.08);g.fillStyle='#d2231c';g.fillRect(w*.955,h*.48,w*.03,h*.09);g.restore()}}
+sprite('carL',3,860,carSide(false,'#3b4a5e'));sprite('carR',3,860,carSide(true,'#5a3d3a'));
+
 /* ---------- village signs (Zeichen 310 / 311) ---------- */
 const VILLAGES=[['Springe','Region Hannover'],['Altenhagen I','Stadt Springe'],['Alvesrode','Stadt Springe'],['Bennigsen','Stadt Springe'],['Boitzum','Stadt Springe'],['Eldagsen','Stadt Springe'],['Gestorf','Stadt Springe'],['Holtensen','Stadt Springe'],['Lüdersen','Stadt Springe'],['Mittelrode','Stadt Springe'],['Völksen','Stadt Springe'],['Wülfinghausen','Stadt Springe'],['Alferde','Stadt Springe'],
  ['Bakede','Stadt Bad Münder'],['Beber','Stadt Bad Münder'],['Brullsen','Stadt Bad Münder'],['Egestorf','Stadt Bad Münder'],['Eimbeckhausen','Stadt Bad Münder'],['Flegessen','Stadt Bad Münder'],['Hachmühlen','Stadt Bad Münder'],['Hamelspringe','Stadt Bad Münder'],['Hasperde','Stadt Bad Münder'],['Nettelrede','Stadt Bad Münder'],['Rohrsen','Stadt Bad Münder'],['Luttringhausen','Stadt Bad Münder'],
@@ -226,7 +234,9 @@ function populate(s){const b=s.b,i=s.i,sp=[];s.sp=sp;const P=(k,o,sc,el)=>sp.pus
  const pn=()=>'pine'+(R()*3|0);
  if(b===WALD){if(R()<1/1600){const fr=R()<.5;s.fox={from:fr?1.9:-1.9,to:fr?-2.1:2.1,t0:0}}if(R()<1/900)P('logs',(R()<.5?-1:1)*1.35);if(R()<1/1400){const sd=R()<.5?-1:1;s.deer={o:sd*(1.45+R()*1.1),pairs:[{dx:0,dh:0,ph:R()*9},{dx:(R()*.5+.4)*RW*sd,dh:(R()-.5)*160,ph:R()*9}]}}if(R()<.8)P(R()<.75?pn():'birch',1.25+R()*1.4,.8+R()*.5);if(R()<.8)P(R()<.75?pn():'birch',-1.25-R()*1.4,.8+R()*.5);if(R()<.7)P(pn(),3+R()*3,.9+R()*.4);if(R()<.7)P(pn(),-3-R()*3,.9+R()*.4)}
  else if(b===FELD){if(R()<1/450)P('stand',(R()<.5?-1:1)*(2.4+R()*3),.9+R()*.2);if(R()<1/1500)P('shelter',1.22);if(R()<1/700)P('farm',(R()<.5?-1:1)*(3+R()*3));if(i%5===0)P('fence',1.5);if(R()<.035)P('birch',2+R()*5,.8+R()*.4);if(R()<.035)P('birch',-2-R()*5,.8+R()*.4);if(R()<.03)P('bush',(R()<.5?-1:1)*(1.6+R()*3))}
- else if(b===DORF){if(gen.signIn){P(gen.vk+'i',1.2);gen.signIn=false;gen.dIdx=0}const inner=++gen.dIdx>14&&gen.left>12;const hk=()=>R()<.2?'houseTV'+(R()*2|0):'house'+(R()*3|0);if(inner&&i%8===0)P(hk(),2.1+R()*.8);if(inner&&i%8===4)P(hk(),-2.1-R()*.8);if(i%12===0){P('lampR',1.22);s.lampLight=1;if(R()<.2)P('cat',1.42)}if(i%12===6&&R()<.5){P('lampL',-1.22);s.lampLight=1}if(R()<.06)P('bush',(R()<.5?-1:1)*(1.5+R()*.4),.7)}
+ else if(b===DORF){if(gen.signIn){P(gen.vk+'i',1.2);gen.signIn=false;gen.dIdx=0}const di=++gen.dIdx,xa=gen.xAt||[],nearX=xa.some(q=>di>=q-6&&di<=q+8);
+  if(xa.includes(di)&&gen.left>30){const q=R(),sides=q<.35?[-1]:q<.7?[1]:[-1,1];s.xs={sides,car:R()<.5?sides[R()*sides.length|0]:0}}
+  const inner=di>14&&gen.left>12&&!nearX;const hk=()=>R()<.2?'houseTV'+(R()*2|0):'house'+(R()*3|0);if(inner&&i%8===0)P(hk(),2.1+R()*.8);if(inner&&i%8===4)P(hk(),-2.1-R()*.8);if(i%12===0&&!nearX){P('lampR',1.22);s.lampLight=1;if(R()<.2)P('cat',1.42)}if(i%12===6&&R()<.5&&!nearX){P('lampL',-1.22);s.lampLight=1}if(R()<.06)P('bush',(R()<.5?-1:1)*(1.5+R()*.4),.7)}
  else if(b===ALLEE){const hw=s.hw2,cut=s.cut2,H=1300*cut,e1=hw+.15+1.15*cut;
   for(const sd of[-1,1]){const key=sd<0?'sideL':'sideR';let f=gen[key];
    if(!f||f.left<=0){const q=R();f=gen[key]=cut<.9?{k:'trees',left:12}:(sd>0&&q<.17)?{k:R()<.6?'exit':'entry',left:150,n:0}:q<.4?{k:'wall',left:100+(R()*120|0)}:{k:'trees',left:80+(R()*160|0)}}
@@ -253,7 +263,7 @@ const seg=i=>segs[i-base];
 function ensure(){const p=Math.floor(pos/SEG);while(base+segs.length<p+DRAW+2)pushSeg();while(p-base>2){segs.shift();base++}}
 function regenFrom(k){const keep=k-base+1;if(keep>0&&keep<segs.length){segs.length=keep;const l=segs[keep-1];gen.cc=l.curve;gen.hh=l.y2;gen.hw=l.hw2||1;gen.cut=l.cut2||0;gen.br=0}gen.i=gen.len}
 const ASPD=[70,90,45,80,80,95];let drift=0,driftTo=0,driftT=3;function targetSpeed(){return st.autoSpeed?ASPD[seg(Math.floor(pos/SEG)+40).b]+drift:st.speed}
-function setGen(b){if(b===DORF){gen.vk=makeSigns(VILLAGES[R()*VILLAGES.length|0]);gen.signIn=true}gen.b=b;st.biome=b;gen.left=Math.round(LEN[b]()/1.75);gen.i=gen.len}
+function setGen(b){if(b===DORF){gen.vk=makeSigns(VILLAGES[R()*VILLAGES.length|0]);gen.signIn=true;const a1=55+(R()*90|0),a2=a1+120+(R()*90|0);gen.xAt=[a1,a2]}gen.b=b;st.biome=b;gen.left=Math.round(LEN[b]()/1.75);gen.i=gen.len}
 function nextBiome(tb){const b=tb==null?(st.biome+1)%6:tb;regenFrom(Math.floor(pos/SEG)+DRAW-14);const l=segs[segs.length-1];if(l&&l.b===DORF&&gen.vk&&!segs.some(q=>q.sp&&q.sp.some(p=>p.k===gen.vk+'o')))l.sp.push({k:gen.vk+'o',o:1.2,sc:1});
  if(gen.b===ALLEE&&(gen.hw>1.001||gen.cut>.001)){gen.pend=b;gen.narrow=true;gen.sideL=gen.sideR=null;gen.left=Math.ceil(Math.max(gen.hw-1,gen.cut)*70)+14;st.biome=b;return}
  gen.pend=null;gen.narrow=false;setGen(b)}
@@ -604,6 +614,16 @@ function render(t){
     ctx.fillStyle=col(groundU,[40,50,36],.25);quad(X(a,e1),Y(a,H),ed,Y(a,H),ed,Y(b,H),X(b,e1),Y(b,H));
     if(s[sd<0?'wallL':'wallR']){const w0=e1+.05*RW*sd,WH=H+2100;ctx.fillStyle=col(mix(groundU,[20,24,22],.5),[96,104,98],.6);quad(X(a,w0),Y(a,H),X(a,w0),Y(a,WH),X(b,w0),Y(b,WH),X(b,w0),Y(b,H));
      if(s.i%3===0){ctx.fillStyle=col([8,9,10],[60,66,62],.6);quad(X(a,w0),Y(a,H),X(a,w0),Y(a,WH),X(a,w0)+a.s*90*W2*sd,Y(a,WH),X(a,w0)+a.s*90*W2*sd,Y(a,H))}}}}
+  if(s.xs&&k+2<DRAW){const F=seg(s.i+2).p2,ip=t=>({x:lerp(a.x,F.x,t),y:lerp(a.y,F.y,t),s:lerp(a.s,F.s,t)});
+   for(const sd of s.xs.sides){const o0=.965*RW*sd,o1=16*RW*sd,lane=sd>0?[.53,.82]:[.18,.47];
+    ctx.fillStyle=col(roadU,[58,60,68],1);quad(X(a,o0),a.y+.5,X(a,o1),a.y+.5,X(F,o1),F.y,X(F,o0),F.y);
+    const m=ip(.5);ctx.strokeStyle=col(lineU,[200,200,195],.8);ctx.lineWidth=Math.max(.6,m.s*55*W2);ctx.setLineDash([Math.max(2,m.s*650*W2),Math.max(2,m.s*650*W2)]);ctx.beginPath();ctx.moveTo(X(m,2.6*RW*sd),Y(m,0));ctx.lineTo(X(m,o1),Y(m,0));ctx.stroke();
+    const wl=1.12*RW*sd,ta=ip(lane[0]-.03),tb=ip(lane[1]+.03);ctx.lineWidth=Math.max(.8,a.s*110*W2);ctx.setLineDash([Math.max(2,(ta.y-tb.y)*.14),Math.max(2,(ta.y-tb.y)*.1)]);ctx.beginPath();ctx.moveTo(X(ta,wl),ta.y);ctx.lineTo(X(tb,wl),tb.y);ctx.stroke();ctx.setLineDash([]);
+    const q1=ip(lane[0]+.03),q3=ip(lane[1]-.03),qm=ip((lane[0]+lane[1])/2);ctx.fillStyle=col(lineU,[222,222,212],.85);ctx.beginPath();ctx.moveTo(X(qm,2.55*RW*sd),qm.y);ctx.lineTo(X(q1,1.45*RW*sd),q1.y);ctx.lineTo(X(q3,1.45*RW*sd),q3.y);ctx.closePath();ctx.fill();
+    if(s.xs.car===sd){const d=SPR[sd>0?'carL':'carR'],pt=ip(sd>0?.68:.32),hh=d.h*pt.s*W2,ww=hh*d.ar,sx=X(pt,2.05*RW*sd)-ww/2,sy=pt.y-hh,al=1-fog,lit=Math.min(1,Lh*.8+lamp*.7);
+     ctx.globalAlpha=al;ctx.drawImage(d.d,sx,sy,ww,hh);if(lit>.02){ctx.globalAlpha=al*lit;ctx.drawImage(d.l,sx,sy,ww,hh)}
+     ctx.globalCompositeOperation='lighter';const fx=sd>0?sx+ww*.03:sx+ww*.97,rx=sd>0?sx+ww*.97:sx+ww*.03,r=Math.max(1.5,hh*.18);ctx.globalAlpha=al*.9;ctx.drawImage(GW,fx-r,sy+hh*.55-r,r*2,r*2);ctx.globalAlpha=al*.35;ctx.drawImage(GW,fx-r*3.5-(sd>0?r*2:-r*2),sy+hh*.6-r*1.5,r*7,r*3);ctx.globalAlpha=al*.8;ctx.drawImage(GR,rx-r*.7,sy+hh*.5-r*.7,r*1.4,r*1.4);
+     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}}
   if(s.bridge){const hb=((s.hw2||1)+1.4)*RW,BH=2900,cc=sh=>{let c=mix(mix([30,31,36],[10,10,13],n),[120,122,126],cl(Lh*.6,0,1));return rgb(mix(mix(c,[0,0,0],sh),fc,fog))};
    ctx.fillStyle=cc(.45);quad(X(a,-hb),Y(a,BH),X(a,hb),Y(a,BH),X(b,hb),Y(b,BH),X(b,-hb),Y(b,BH));
    ctx.fillStyle=cc(.25);quad(X(a,-hb),Y(a,0),X(a,-hb),Y(a,BH),X(b,-hb),Y(b,BH),X(b,-hb),Y(b,0));quad(X(a,hb),Y(a,0),X(a,hb),Y(a,BH),X(b,hb),Y(b,BH),X(b,hb),Y(b,0));
