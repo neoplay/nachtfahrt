@@ -245,16 +245,18 @@ function pushSeg(){if(gen.i>=gen.len)newSection();
  const prev=segs[segs.length-1],curve=lerp(gen.c0,gen.c1,e1),y2=lerp(gen.h0,gen.h1,e2);
  const s={i:base+segs.length,curve,y1:prev?prev.y2:y2,y2,b:gen.b,sp:null,p1:{},p2:{},tunnel:false,portal:false,lamp:0,lampLight:0,rail:false,z:0};
  gen.i++;gen.cc=curve;gen.hh=y2;
- {const al=gen.b===ALLEE;gen.aI=al?(gen.aI||0)+1:0;const wide=al&&gen.aI>320&&gen.left>110,hw0=gen.hw,c0=gen.cut;gen.hw+=cl((wide?2:1)-gen.hw,-1/70,1/70);gen.cut+=cl((wide?1:0)-gen.cut,-1/70,1/70);s.hw1=hw0;s.hw2=gen.hw;s.cut1=c0;s.cut2=gen.cut}
+ {const al=gen.b===ALLEE;gen.aI=al?(gen.aI||0)+1:0;const wide=al&&!gen.narrow&&gen.aI>320&&gen.left>110,hw0=gen.hw,c0=gen.cut;gen.hw+=cl((wide?2:1)-gen.hw,-1/70,1/70);gen.cut+=cl((wide?1:0)-gen.cut,-1/70,1/70);s.hw1=hw0;s.hw2=gen.hw;s.cut1=c0;s.cut2=gen.cut}
  populate(s);gen.mv=(gen.mv||0)+((gen.mt||0)*[.9,1.25,.55,1,0,1][s.b]-(gen.mv||0))*.012;s.mist=gen.mv;if(s.b===DORF&&gen.left===1&&gen.vk)s.sp.push({k:gen.vk+'o',o:1.2,sc:1});if(s.tunnel&&!(prev&&prev.tunnel))s.portal=true;
- if(--gen.left<=0)setGen((gen.b+1)%6);
+ if(--gen.left<=0){const nb=gen.pend!=null?gen.pend:(gen.b+1)%6;gen.pend=null;gen.narrow=false;setGen(nb)}
  segs.push(s)}
 const seg=i=>segs[i-base];
 function ensure(){const p=Math.floor(pos/SEG);while(base+segs.length<p+DRAW+2)pushSeg();while(p-base>2){segs.shift();base++}}
 function regenFrom(k){const keep=k-base+1;if(keep>0&&keep<segs.length){segs.length=keep;const l=segs[keep-1];gen.cc=l.curve;gen.hh=l.y2;gen.hw=l.hw2||1;gen.cut=l.cut2||0;gen.br=0}gen.i=gen.len}
 const ASPD=[70,90,45,80,80,95];let drift=0,driftTo=0,driftT=3;function targetSpeed(){return st.autoSpeed?ASPD[seg(Math.floor(pos/SEG)+40).b]+drift:st.speed}
 function setGen(b){if(b===DORF){gen.vk=makeSigns(VILLAGES[R()*VILLAGES.length|0]);gen.signIn=true}gen.b=b;st.biome=b;gen.left=Math.round(LEN[b]()/1.75);gen.i=gen.len}
-function nextBiome(tb){const b=tb==null?(st.biome+1)%6:tb;regenFrom(Math.floor(pos/SEG)+DRAW-14);const l=segs[segs.length-1];if(l&&l.b===DORF&&gen.vk&&!segs.some(q=>q.sp&&q.sp.some(p=>p.k===gen.vk+'o')))l.sp.push({k:gen.vk+'o',o:1.2,sc:1});setGen(b)}
+function nextBiome(tb){const b=tb==null?(st.biome+1)%6:tb;regenFrom(Math.floor(pos/SEG)+DRAW-14);const l=segs[segs.length-1];if(l&&l.b===DORF&&gen.vk&&!segs.some(q=>q.sp&&q.sp.some(p=>p.k===gen.vk+'o')))l.sp.push({k:gen.vk+'o',o:1.2,sc:1});
+ if(gen.b===ALLEE&&(gen.hw>1.001||gen.cut>.001)){gen.pend=b;gen.narrow=true;gen.sideL=gen.sideR=null;gen.left=Math.ceil(Math.max(gen.hw-1,gen.cut)*70)+14;st.biome=b;return}
+ gen.pend=null;gen.narrow=false;setGen(b)}
 const RIDGE=Array.from({length:11},()=>5200+R()*6000);
 
 /* ---------- palettes ---------- */
@@ -290,7 +292,7 @@ for(let i=0;i<260;i++)streaks.push({x:R(),y:R(),l:.5+R(),v:.8+R()*.5});
 
 /* ---------- interior pre-render ---------- */
 let backCv,glowCv,wheelCv,headCv,work,wctx;
-const CL={a0:PI*.72,span:PI*1.56,t:[188,642],s:[277,642],r:34};
+const CL={a0:PI*.72,span:PI*1.56,t:[183,642],s:[282,642],r:30};
 function design(g){g.setTransform(S*DPR,0,0,S*DPR,OX*DPR,-DY0*S*DPR)}
 function buildStatic(){const iw=W*DPR,ih=(844-DY0)*S*DPR;
  backCv=mk(iw,ih);work=mk(iw,ih);wctx=work.getContext('2d');headCv=mk(iw,ih);
@@ -306,7 +308,7 @@ function buildStatic(){const iw=W*DPR,ih=(844-DY0)*S*DPR;
  rr(g,146,594,173,100,24);g.fillStyle='#060608';g.fill();g.strokeStyle='#2b2c33';g.lineWidth=2;g.stroke();
  for(const c of[CL.t,CL.s]){gr=g.createRadialGradient(c[0],c[1]-6,4,c[0],c[1],CL.r);gr.addColorStop(0,'#14161c');gr.addColorStop(1,'#040406');g.fillStyle=gr;g.beginPath();g.arc(c[0],c[1],CL.r,0,TAU);g.fill();
   const lg=g.createLinearGradient(c[0]-CL.r,c[1]-CL.r,c[0]+CL.r,c[1]+CL.r);lg.addColorStop(0,'#9da1aa');lg.addColorStop(.45,'#e6e9ef');lg.addColorStop(1,'#55585f');g.strokeStyle=lg;g.lineWidth=2.6;g.stroke()}
- rr(g,216,610,33,66,4);g.fillStyle='#08090b';g.fill();g.strokeStyle='#33353b';g.lineWidth=1;g.stroke();
+ rr(g,218,610,29,66,4);g.fillStyle='#08090b';g.fill();g.strokeStyle='#33353b';g.lineWidth=1;g.stroke();
  // column, stalk, vent, radio
  rr(g,198,690,74,110,16);g.fillStyle='#111216';g.fill();
  g.strokeStyle='#1c1d22';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(290,706);g.lineTo(354,700);g.stroke();g.strokeStyle='rgba(180,190,220,.15)';g.lineWidth=1.2;g.beginPath();g.moveTo(292,703);g.lineTo(352,697);g.stroke();
@@ -318,12 +320,12 @@ function buildStatic(){const iw=W*DPR,ih=(844-DY0)*S*DPR;
  // emissive cluster layer
  glowCv=mk(200*S*DPR,110*S*DPR);g=glowCv.getContext('2d');g.setTransform(S*DPR,0,0,S*DPR,-140*S*DPR,-590*S*DPR);
  g.shadowColor='rgba(190,210,255,.7)';g.shadowBlur=3*S*DPR;g.lineCap='round';
- const dial=(c,max,step,minor,labels,red,lfont)=>{for(let v=0;v<=max+1e-6;v+=minor){const a=CL.a0+v/max*CL.span,maj=Math.abs(v/step-Math.round(v/step))<1e-6,isR=red&&v>=red;
+ const dial=(c,max,step,minor,labels,red,lfont,rt,lr)=>{for(let v=0;v<=max+1e-6;v+=minor){const a=CL.a0+v/max*CL.span,rtk=rt&&rt.some(q=>Math.abs(q-v)<1e-6),maj=Math.abs(v/step-Math.round(v/step))<1e-6,isR=(red&&v>=red)||rtk;
    g.strokeStyle=isR?'#ff4a3a':'#dde4f4';g.lineWidth=maj?1.6:.8;const r1=CL.r-3,r2=CL.r-(maj?8:5.5);g.beginPath();g.moveTo(c[0]+Math.cos(a)*r1,c[1]+Math.sin(a)*r1);g.lineTo(c[0]+Math.cos(a)*r2,c[1]+Math.sin(a)*r2);g.stroke()}
   if(red){g.strokeStyle='#ff3b2c';g.lineWidth=3;g.beginPath();g.arc(c[0],c[1],CL.r-3.5,CL.a0+red/max*CL.span,CL.a0+CL.span);g.stroke()}
   g.fillStyle='#e3e9f7';g.font=`500 ${lfont}px -apple-system,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
-  for(const v of labels){const a=CL.a0+v/max*CL.span;g.fillText(String(v),c[0]+Math.cos(a)*(CL.r-14),c[1]+Math.sin(a)*(CL.r-14))}};
- dial(CL.t,8,1,.5,[0,1,2,3,4,5,6,7,8],6.5,7.5);dial(CL.s,240,20,10,[0,40,80,120,160,200,240],0,5.6);
+  for(const v of labels){const a=CL.a0+v/max*CL.span,rr2=CL.r-(lr||14);g.fillText(String(v),c[0]+Math.cos(a)*rr2,c[1]+Math.sin(a)*rr2)}};
+ dial(CL.t,8,1,.5,[0,1,2,3,4,5,6,7,8],6,7.5);dial(CL.s,240,20,10,[0,20,40,60,80,100,120,140,160,180,200,220,240],0,3.8,[30,50],12.2);
  g.font='400 3.4px -apple-system,system-ui,sans-serif';g.fillStyle='rgba(220,228,245,.7)';g.fillText('1/min x1000',CL.t[0],CL.t[1]+19);g.fillText('km/h',CL.s[0],CL.s[1]+19);
  buildWheel();buildHead()}
 function buildWheel(){const sz=320*S*DPR;wheelCv=mk(sz,sz);const g=wheelCv.getContext('2d');g.setTransform(S*DPR,0,0,S*DPR,sz/2,sz/2);
