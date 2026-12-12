@@ -7,9 +7,37 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nachtfahrt">
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* Hochformat erzwingen: wenn ein Touch-Gerät quer gehalten wird, wird die ganze Ansicht zurückgedreht */
+html.rotL body,html.rotR body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;overflow:hidden}
+html.rotL body{transform:rotate(-90deg) translateX(-100%)}
+html.rotR body{transform:rotate(90deg) translateY(-100%)}
+</style>
+<script>
+/* Portrait-Zwang. Gibt dem App-Code virtuelle Masse (vpW/vpH) und rechnet Zeigerpositionen um. */
+(function(){
+ const D=document.documentElement,coarse=matchMedia('(pointer:coarse)');
+ let rot=0;
+ function angle(){const o=screen.orientation;if(o&&typeof o.angle==='number')return o.angle;if(typeof window.orientation==='number')return(window.orientation+360)%360;return 90}
+ function apply(){const land=innerWidth>innerHeight&&coarse.matches;rot=land?(angle()===270?90:-90):0;
+  D.classList.toggle('rotL',rot===-90);D.classList.toggle('rotR',rot===90);
+  const b=document.body;if(b){if(rot){b.style.width=innerHeight+'px';b.style.height=innerWidth+'px'}else{b.style.width='';b.style.height=''}}}
+ window.vpW=()=>rot?innerHeight:innerWidth;
+ window.vpH=()=>rot?innerWidth:innerHeight;
+ window.vpX=e=>rot===-90?innerHeight-e.clientY:rot===90?e.clientY:e.clientX;
+ window.vpY=e=>rot===-90?e.clientX:rot===90?innerWidth-e.clientX:e.clientY;
+ window.lockPortrait=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('portrait').catch(()=>{})}catch(e){}};
+ addEventListener('resize',apply);addEventListener('orientationchange',()=>setTimeout(apply,50));
+ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',apply);
+ document.addEventListener('DOMContentLoaded',apply);apply();
+ lockPortrait();
+})();
+</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05070d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,7 +374,7 @@ function wipeFog(x0,y0,x1,y1){if(!fogW)return;const g=fogW.getContext('2d'),c=v=
  for(const[w,a]of[[34,.35],[22,1]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w/FS;g.beginPath();g.moveTo(c(x0-off),c(y0-roofH));g.lineTo(c(x1-off),c(y1-roofH));g.stroke()}}
 
 /* ---------- resize ---------- */
-function resize(){const iw=innerWidth,ih=innerHeight;W=iw<=600?iw:Math.min(iw,Math.round(ih*.62));H=ih;DPR=Math.min(2,devicePixelRatio||1);
+function resize(){const iw=vpW(),ih=vpH();W=iw<=600?iw:Math.min(iw,Math.round(ih*.62));H=ih;DPR=Math.min(2,devicePixelRatio||1);
  cv.style.width=W+'px';cv.style.height=H+'px';cv.style.left=Math.round((iw-W)/2)+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  S=Math.min(W/390,H/760);OX=(W-390*S)/2;W2=W/2;hY=by(330);dashY=by(548);roofH=Math.max(34*S,by(205));y0=by(DY0);bgCache={};buildClouds();buildStatic();buildFog()}
 addEventListener('resize',()=>{clearTimeout(resize.t);resize.t=setTimeout(resize,150)});
@@ -387,8 +415,8 @@ function startAudio(){const C=window.AudioContext||window.webkitAudioContext;if(
  au.rumble=gn(0);chain(loop(au.B),bq('lowpass',110,.8),au.rumble,M);
  au.engF=bq('lowpass',190,1.1);au.eng=gn(0);chain(au.engF,au.eng,M);
  au.o=[['sawtooth',.5],['sawtooth',.75],['triangle',.3]].map(([t,v])=>{const o=AC.createOscillator();o.type=t;o.connect(gn(v)).connect(au.engF);o.start();return o});
- const lfo=AC.createOscillator();lfo.frequency.value=.6;lfo.connect(gn(.012)).connect(au.eng.gain);lfo.start()}
-let ticks=0,thuds=0,audT=0,gust=1,gustT=0;
+}
+let engRpm=1800,ticks=0,thuds=0,audT=0,gust=1,gustT=0;
 function plink(t,lvl){const s=AC.createBufferSource();s.buffer=au.K;s.playbackRate.value=.35+R()*.5;const e=gn(lvl*(.35+R()*.85));chain(s,bq('lowpass',560+R()*1150,.7),bq('peaking',350+R()*500,1),e,au.rv);s.start(t);s.stop(t+.05)}
 function glassTap(t,lvl){const s=AC.createBufferSource();s.buffer=au.K;s.playbackRate.value=.5+R()*.4;const e=gn(lvl*(.2+R()*.35));chain(s,bq('bandpass',1200+R()*1150,.9),e,au.rv);s.start(t);s.stop(t+.03)}
 function tick(t,f,g,d,out){const s=AC.createBufferSource();s.buffer=au.T;s.playbackRate.value=.6+R()*.9;const e=gn(0);chain(s,bq('bandpass',f,2.5),e,out||au.rv);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.start(t);s.stop(t+d+.03)}
@@ -416,7 +444,7 @@ function audioUpdate(dt,rpm){if(!AC||AC.state!=='running')return;const now=AC.cu
  au.wx.frequency.setTargetAtTime(tunT>.5?450:12000,now,.3);au.wxg.gain.setTargetAtTime(1-tunT*.8,now,.4);
  au.hiss.gain.setTargetAtTime((.025+.1*wet)*sp*(1+tunT*.9),now,k);au.hissF.frequency.setTargetAtTime(900+sp*900,now,k);
  const eOn=engineOn?1:0;au.rumble.gain.setTargetAtTime(st.engine*(.22*eOn+sp*.3)*(1+tunT*.5),now,engineOn?k:.25);
- const f=Math.max(rpm,350)/30;au.o[0].frequency.setTargetAtTime(f,now,.4);au.o[1].frequency.setTargetAtTime(f/2,now,.4);au.o[2].frequency.setTargetAtTime(f*1.5,now,.4);
+ engRpm+=(rpm-engRpm)*(1-Math.exp(-.1/(Math.abs(rpm-engRpm)>250?.6:3.5)));const f=Math.max(engRpm,350)/30;au.o[0].frequency.setTargetAtTime(f,now,.4);au.o[1].frequency.setTargetAtTime(f/2,now,.4);au.o[2].frequency.setTargetAtTime(f*1.5,now,.4);
  au.eng.gain.setTargetAtTime(st.engine*.1*(1+tunT*.4)*eOn,now,engineOn?.15:.3)}
 
 
@@ -699,13 +727,13 @@ document.getElementById('bar').addEventListener('click',e=>{const b=e.target.clo
  sync()});
 setInterval(()=>{if(popK==='speed'&&!st.autoSpeed&&st.speed===0)pval.textContent=SL.speed.f(0);if(popK==='speed'&&st.autoSpeed){const v=Math.round(targetSpeed());rngEl.value=v;pval.textContent=SL.speed.f(v)}if(!ui.classList.contains('hide')&&performance.now()-idle>(popK?9000:6000))hideUI()},500);
 let pd=null;
-document.addEventListener('pointerdown',e=>{if(!started||startEl.contains(e.target))return;if(ui.contains(e.target)){idle=performance.now();return}pd={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,drag:false}});
-document.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(!pd.drag&&dx*dx+dy*dy>64)pd.drag=true;if(pd.drag){wipeFog(pd.lx,pd.ly,e.clientX,e.clientY);pd.lx=e.clientX;pd.ly=e.clientY}});
+document.addEventListener('pointerdown',e=>{if(!started||startEl.contains(e.target))return;if(ui.contains(e.target)){idle=performance.now();return}pd={x:vpX(e),y:vpY(e),lx:vpX(e),ly:vpY(e),drag:false}});
+document.addEventListener('pointermove',e=>{if(!pd)return;const dx=vpX(e)-pd.x,dy=vpY(e)-pd.y;if(!pd.drag&&dx*dx+dy*dy>64)pd.drag=true;if(pd.drag){wipeFog(pd.lx,pd.ly,vpX(e),vpY(e));pd.lx=vpX(e);pd.ly=vpY(e)}});
 document.addEventListener('pointerup',()=>{if(!pd)return;if(!pd.drag){if(ui.classList.contains('hide'))showUI();else hideUI()}pd=null});
 document.addEventListener('pointercancel',()=>{pd=null});
 let wake=null;async function lockScreen(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&started)saveOdo();if(document.visibilityState==='visible'){lockScreen();if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}});
-startEl.addEventListener('click',()=>{if(started)return;started=true;silentUnlock();try{startAudio();if(AC&&AC.resume)AC.resume().catch(()=>{})}catch(e){}lockScreen();startEl.classList.add('off');setTimeout(showUI,900)});
+startEl.addEventListener('click',()=>{if(started)return;started=true;lockPortrait();silentUnlock();try{startAudio();if(AC&&AC.resume)AC.resume().catch(()=>{})}catch(e){}lockScreen();startEl.classList.add('off');setTimeout(showUI,900)});
 document.addEventListener('touchend',()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true});
 sync();
 }
