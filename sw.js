@@ -1,5 +1,5 @@
 // Offline-Cache für Nachtfahrt. Bei Änderungen VERSION erhöhen.
-const VERSION = 'nachtfahrt-v9';
+const VERSION = 'nachtfahrt-v10';
 const CORE = [
   './',
   './index.html',
@@ -17,7 +17,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      // Unter neoplay.github.io teilen sich mehrere Spiele denselben Cache Storage.
+      // Darum nur eigene, veraltete Caches löschen (Präfix "nachtfahrt-"), nie die anderer Spiele.
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('nachtfahrt-') && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
