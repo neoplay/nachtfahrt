@@ -854,7 +854,7 @@ function render(t){
  ctx.drawImage(work,0,y0+shY,W,H-y0);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
 
-function frame(ms){const t=ms/1000,dt=Math.min(.05,lastT?t-lastT:.016);lastT=t;update(dt,t);render(t);if(t-flashT<.3){const c=ctx.canvas;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,40,30,${(.09*(1-(t-flashT)/.3)).toFixed(3)})`;ctx.fillRect(0,0,c.width,c.height);ctx.restore()}requestAnimationFrame(frame)}
+function frame(ms){if(lastT&&ms/1000-lastT<1/30-.005){requestAnimationFrame(frame);return}const t=ms/1000,dt=Math.min(.05,lastT?t-lastT:.016);lastT=t;update(dt,t);render(t);if(t-flashT<.3){const c=ctx.canvas;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,40,30,${(.09*(1-(t-flashT)/.3)).toFixed(3)})`;ctx.fillRect(0,0,c.width,c.height);ctx.restore()}requestAnimationFrame(frame)}
 ensure();requestAnimationFrame(frame);
 
 /* ---------- UI ---------- */

@@ -1,5 +1,5 @@
 // Offline-Cache für Nachtfahrt. Bei Änderungen VERSION erhöhen.
-const VERSION = 'nachtfahrt-v10';
+const VERSION = 'nachtfahrt-v11';
 const CORE = [
   './',
   './index.html',
